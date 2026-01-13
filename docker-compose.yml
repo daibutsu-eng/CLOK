@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  clok:
+    build: .
+    container_name: clok-attendance
+    privileged: true  # Required for USB device access
+    devices:
+      - /dev/bus/usb:/dev/bus/usb         # NFC Reader (RC-S380/P)
+      - /dev/snd:/dev/snd                  # Audio jack
+    volumes:
+      - ./sounds:/app/sounds:ro
+      - ./config:/app/config:ro
+      - ./data:/app/data:rw         # For NFC ID writing (sync with host)
+      - /usr/share/alsa:/usr/share/alsa:ro  # ALSA configuration
+    group_add:
+      - audio  # Add to audio group
+    environment:
+      - MANTLE_PRIVATE_KEY=${MANTLE_PRIVATE_KEY}
+      - MANTLE_RPC_URL=${MANTLE_RPC_URL:-https://rpc.sepolia.mantle.xyz}
+      - CONTRACT_ADDRESS=${CONTRACT_ADDRESS:-}
+      - AUDIODEV=hw:2,0  # Headphones (card 2)
+      - SDL_AUDIODRIVER=alsa  # Configuring SDL to use ALSA
+    env_file:
+      - .env
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        - NEXT_PUBLIC_CONTRACT_ADDRESS=${CONTRACT_ADDRESS}
+        - NEXT_PUBLIC_MUSD_ADDRESS=${MUSD_ADDRESS}
+        - NEXT_PUBLIC_SYSTEM_WALLET=${SYSTEM_PROVIDER_WALLET}
+        - NEXT_PUBLIC_MANTLE_RPC_URL=${MANTLE_RPC_URL}
+        - NEXT_PUBLIC_PAYMASTER_ADDRESS=${PAYMASTER_ADDRESS}
+        - NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID=${WALLET_CONNECT_PROJECT_ID}
+        - NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID=${WALLET_CONNECT_PROJECT_ID}
+    container_name: clok-dashboard
+    user: root
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_MANTLE_RPC_URL=${MANTLE_RPC_URL:-https://rpc.sepolia.mantle.xyz}
+      - NEXT_PUBLIC_CONTRACT_ADDRESS=${CONTRACT_ADDRESS}
+      - NEXT_PUBLIC_MUSD_ADDRESS=${MUSD_ADDRESS}
+      - NEXT_PUBLIC_SYSTEM_WALLET=${SYSTEM_PROVIDER_WALLET}
+      - NEXT_PUBLIC_PAYMASTER_ADDRESS=${PAYMASTER_ADDRESS}
+      - NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID=${WALLET_CONNECT_PROJECT_ID}
+      # For server-side processing
+      - MANTLE_RPC_URL=${MANTLE_RPC_URL:-https://rpc.sepolia.mantle.xyz}
+
+      - SYSTEM_PROVIDER_WALLET=${SYSTEM_PROVIDER_WALLET}
+      - MUSD_ADDRESS=${MUSD_ADDRESS}
+      - NFC_IDS_FILE=/app/data/nfc_ids.txt
+      # Wallet generation salt etc. are loaded from settings file or passed via env vars
+      - WALLET_GENERATION_SALT=${WALLET_GENERATION_SALT}
+    volumes:
+      - ./src:/app/src:ro             # Python scripts (read-only)
+      - ./data:/app/data:ro           # NFC ID data etc. (read-only)
+      - ./exports:/app/exports        # CSV output destination (writable)
+      - ./config:/app/config:ro       # Configuration files
+    env_file:
+      - .env
+    restart: unless-stopped

@@ -1,0 +1,17 @@
+# NFC reading
+nfcpy>=1.0.4
+
+# Blockchain connection
+web3>=6.0.0
+eth-account>=0.10.0
+
+# Audio playback
+pygame>=2.5.0
+
+# Settings management
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+
+# Logging
+structlog>=24.0.0

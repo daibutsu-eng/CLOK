@@ -1,0 +1,1 @@
+"""CLOK - NFC Attendance System"""
