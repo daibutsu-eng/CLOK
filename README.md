@@ -6,10 +6,11 @@
 CLOK → Clock + Lock
 </p>
 
-# Project description
+# Project Overview
 
-A Web3-native attendance management system using Raspberry Pi and NFC.
-Leveraging Mantle Network's low gas fees and fast finality to record attendance on-chain.
+Verifiable WLB on Mantle.
+Hash NFC attendance on-chain & reward work with mUSD yields.
+A RealFi solution to end ghost hours with zero friction.
 
 ## Features
 
@@ -29,6 +30,11 @@ Leveraging Mantle Network's low gas fees and fast finality to record attendance 
     *   **Yellow**: 10-12 hours (+10 pts) - Warning
     *   **Red**: > 12 hours (+2 pts) - High Burnout Risk
 4.  **Reward**: Admin executes "Export Payroll" from the dashboard to distribute mUSD based on accumulated points.
+
+## Architecture
+<p align="center">
+  <img src="assets/Architecture.png" width="1000" />
+</p>
 
 ## Hardware Requirements
 
